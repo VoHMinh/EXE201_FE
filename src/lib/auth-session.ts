@@ -18,6 +18,6 @@ export function clearStoredAccessToken() {
 export function redirectPathForRole(role: string) {
   if (role === "MERCHANT_OWNER") return "/merchant";
   if (role === "MANAGER" || role === "STAFF") return "/store-workspace";
-  if (role === "ADMIN") return "/admin/stores";
+  if (role === "ADMIN") return "/admin";
   return "/customer";
 }

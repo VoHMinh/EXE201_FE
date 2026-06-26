@@ -1,5 +1,6 @@
-import { AdminStoreDetail } from "@/components/admin/admin-store-detail";
+import { AdminStoreDetailV2 } from "@/components/admin/admin-store-detail-v2";
 
 export default function AdminStoreDetailPage() {
-  return <AdminStoreDetail />;
+  return <AdminStoreDetailV2 />;
 }
+
