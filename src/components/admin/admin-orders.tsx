@@ -8,12 +8,12 @@ import {
   XCircle,
   X,
   ImageIcon,
-  ShoppingCart,
+  PackageCheck,
   ReceiptText,
 } from "lucide-react";
 import { useState, useMemo } from "react";
 
-import { mockOrders, mockRefunds, type OrderStatus, type RefundStatus } from "@/lib/admin-mock-data";
+import { mockOrders, mockRefunds, type OrderStatus } from "@/lib/admin-mock-data";
 
 function orderStatusColor(status: string) {
   switch (status) {
@@ -85,7 +85,7 @@ export function AdminOrders() {
           onClick={() => setTab("orders")}
           className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all ${tab === "orders" ? "bg-[#1A5C3A] text-white shadow-sm" : "text-[#687063] hover:bg-[#f0efe8]"}`}
         >
-          <ShoppingCart className="size-4" />
+          <PackageCheck className="size-4" />
           Tất Cả Đơn Hàng
         </button>
         <button

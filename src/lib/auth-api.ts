@@ -127,6 +127,33 @@ export type MerchantBag = {
   todayStock?: { id: string; quantity: number; reserved: number; sold: number; available: number; status: string } | null;
 };
 
+export type EngagementEventType = "STORE_VIEW" | "STORE_CARD_CLICK" | "BAG_VIEW" | "BAG_CARD_CLICK";
+
+export type StoreEngagementAnalytics = {
+  storeId: string;
+  from: string;
+  to: string;
+  timezone: string;
+  overview: {
+    storeViews: number;
+    storeCardClicks: number;
+    bagViews: number;
+    bagCardClicks: number;
+    totalEngagements: number;
+    knownUsers: number;
+    anonymousSessions: number;
+    totalOrders: number;
+    paidOrders: number;
+    bagsSold: number;
+    grossRevenue: number;
+    paidOrderConversionRate: number;
+  };
+  hourly: Array<{ hour: number; storeViews: number; bagViews: number; cardClicks: number; totalEvents: number }>;
+  daily: Array<{ date: string; storeViews: number; bagViews: number; cardClicks: number; totalEvents: number }>;
+  sources: Array<{ source: string; totalEvents: number }>;
+  topBags: Array<{ bagId: string; bagName: string; views: number; cardClicks: number; totalEvents: number }>;
+};
+
 export type BusinessProfile = {
   id: string;
   ownerUserId: string;
@@ -193,6 +220,7 @@ export type PresignedUpload = { uploadId: string; uploadUrl: string; key: string
 export type MediaUpload = { uploadId: string; publicUrl?: string | null; key: string; purpose: string; status: string };
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ?? "http://localhost:8080";
+const ENGAGEMENT_SESSION_KEY = "lastbite.engagementSessionId";
 
 export class ApiError extends Error {
   status: number;
@@ -209,6 +237,10 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, acc
   const headers = new Headers(options.headers);
   if (!headers.has("Content-Type") && options.body) headers.set("Content-Type", "application/json");
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  if (typeof window !== "undefined" && !headers.has("X-LastBite-Session-Id")) {
+    const sessionId = getEngagementSessionId();
+    if (sessionId) headers.set("X-LastBite-Session-Id", sessionId);
+  }
 
   const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers, credentials: "include" });
   const text = await response.text();
@@ -283,6 +315,8 @@ export const merchantBankApi = {
 export const storeWorkspaceApi = {
   me: (token: string) => apiRequest<StoreDetail>("/api/v1/store-workspace/me", { method: "GET" }, token),
   bags: (token: string, storeId: string) => apiRequest<PageResponse<MerchantBag>>(`/api/v1/merchant/stores/${storeId}/bags`, { method: "GET" }, token),
+  engagementAnalytics: (token: string, storeId: string, params: { from?: string; to?: string; timezone?: string } = {}) =>
+    apiRequest<StoreEngagementAnalytics>(`/api/v1/merchant/stores/${storeId}/analytics/engagement${qs({ timezone: "Asia/Ho_Chi_Minh", ...params })}`, { method: "GET" }, token),
 };
 
 export const storeOwnerApi = {
@@ -311,9 +345,11 @@ export const mediaApi = {
 export const publicApi = {
   nearbyBags: (params: { lat?: number; lng?: number; radius?: number; category?: string; district?: string; sort?: string; limit?: number }) => apiRequest<PublicBagSummary[]>(`/api/v1/bags/nearby${qs(params)}`),
   todayBags: (params: { lat?: number; lng?: number; radius?: number; sort?: string; limit?: number }) => apiRequest<PublicBagSummary[]>(`/api/v1/bags/today${qs(params)}`),
-  bagDetail: (bagId: string) => apiRequest<PublicBagSummary>(`/api/v1/bags/${bagId}`),
-  storeBySlug: (slug: string) => apiRequest<StoreDetail>(`/api/v1/stores/${slug}`),
+  bagDetail: (bagId: string, source?: string) => apiRequest<PublicBagSummary>(`/api/v1/bags/${bagId}${qs({ source })}`),
+  storeBySlug: (slug: string, source?: string) => apiRequest<StoreDetail>(`/api/v1/stores/${slug}${qs({ source })}`),
   storeBags: (storeId: string, limit = 20) => apiRequest<PublicBagSummary[]>(`/api/v1/stores/${storeId}/bags${qs({ limit })}`),
+  trackEngagement: (body: { eventType: EngagementEventType; storeId?: string; bagId?: string; source?: string; sessionId?: string }) =>
+    apiRequest<{ eventId: string; occurredAt: string }>("/api/v1/analytics/engagement-events", { method: "POST", body: JSON.stringify(body) }),
 };
 
 export const merchantBagApi = {
@@ -344,4 +380,13 @@ export async function uploadMedia(
 
 export function getApiBaseUrl() {
   return API_BASE_URL;
+}
+
+export function getEngagementSessionId() {
+  if (typeof window === "undefined") return undefined;
+  const current = window.localStorage.getItem(ENGAGEMENT_SESSION_KEY);
+  if (current) return current;
+  const next = crypto.randomUUID();
+  window.localStorage.setItem(ENGAGEMENT_SESSION_KEY, next);
+  return next;
 }

@@ -13,7 +13,6 @@ import {
   Flag,
   ReceiptText,
   RefreshCcw,
-  ShoppingCart,
   Store,
   TrendingUp,
 } from "lucide-react";
@@ -37,7 +36,7 @@ const businessKpis = [
     value: "284",
     helper: "+12 đơn",
     tone: "green" as Tone,
-    icon: ShoppingCart,
+    icon: ReceiptText,
     href: "/admin/orders",
   },
   {
@@ -106,7 +105,7 @@ const gmvTrend = [
 
 const funnel = [
   { label: "Xem bag", value: "1.240", percent: 100, helper: "100% lượt xem" },
-  { label: "Thêm giỏ", value: "72%", percent: 72 },
+  { label: "Bấm đặt túi", value: "72%", percent: 72 },
   { label: "Đặt hàng", value: "48%", percent: 48 },
   { label: "Hoàn tất", value: "94,1%", percent: 94.1 },
 ];
@@ -119,8 +118,8 @@ const funnelDetails = [
 ];
 
 const funnelInsights = [
-  { label: "Rơi nhiều nhất", value: "-298", helper: "giỏ -> đặt hàng", tone: "red" as Tone },
-  { label: "Cần can thiệp", value: "333", helper: "người xem chưa thêm giỏ", tone: "amber" as Tone },
+  { label: "Rơi nhiều nhất", value: "-298", helper: "đặt túi -> thanh toán", tone: "red" as Tone },
+  { label: "Cần can thiệp", value: "333", helper: "người xem chưa đặt túi", tone: "amber" as Tone },
   { label: "GMV có thể cứu", value: "~7,1tr", helper: "nếu giảm 20% drop-off", tone: "green" as Tone },
 ];
 
@@ -397,7 +396,7 @@ function FunnelPanel() {
         })}
       </div>
       <p className="mt-4 rounded-lg bg-[#FAFAF8] px-3 py-2 text-xs leading-5 text-[#687063]">
-        Drop-off lớn nhất: bước đặt hàng giảm 24% từ giỏ sang thanh toán.
+        Drop-off lớn nhất: bước thanh toán giảm 24% sau khi khách bắt đầu đặt túi.
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {funnelInsights.map((item) => (

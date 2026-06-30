@@ -29,7 +29,6 @@ import {
   RefreshCcw,
   Send,
   ShieldAlert,
-  ShoppingCart,
   Store,
   Table2,
   TrendingUp,
@@ -113,7 +112,7 @@ const meta: Record<View, { title: string; description: string }> = {
   },
   funnel: {
     title: "Phân tích phễu đơn hàng",
-    description: "Theo dõi luồng chuyển đổi, bỏ giỏ, thời gian mua hàng và các điểm rơi chính.",
+    description: "Theo dõi luồng chuyển đổi xem túi, bắt đầu đặt túi, thanh toán và các điểm rơi chính.",
   },
   merchants: {
     title: "Phân tích đối tác & cửa hàng",
@@ -334,7 +333,7 @@ const cohortRows = [
 const orderFunnel: Stage[] = [
   { label: "Túi được đăng", value: 18420, conversion: "100%", loss: "0%" },
   { label: "Túi được xem", value: 12680, conversion: "68,8%", loss: "31,2%" },
-  { label: "Thêm vào giỏ", value: 6120, conversion: "48,3%", loss: "51,7%" },
+  { label: "Bắt đầu đặt túi", value: 6120, conversion: "48,3%", loss: "51,7%" },
   { label: "Thanh toán", value: 5068, conversion: "82,8%", loss: "17,2%" },
   { label: "Hoàn tất", value: 4805, conversion: "94,8%", loss: "5,2%" },
 ];
@@ -350,7 +349,7 @@ const metrics: Record<View, Metric[]> = {
   overview: [
     { label: "Tổng doanh số", value: "428,6 triệu", helper: "Tổng tiền giao dịch trong kỳ", description: "Tổng giá trị đơn hàng phát sinh trên nền tảng, chưa trừ hoàn tiền hoặc khuyến mãi.", trend: "+12,4%", tone: "green", icon: CircleDollarSign },
     { label: "Tỷ lệ mua lại", value: "38,6%", helper: "Khách có từ 2 đơn trở lên", description: "Cho biết bao nhiêu khách quay lại mua thêm. Chỉ số này càng cao thì tệp khách càng khỏe.", trend: "+4,8 điểm", tone: "blue", icon: RefreshCcw },
-    { label: "Tỷ lệ bán hết", value: "84,7%", helper: "Túi đã bán / túi đã đăng", description: "Đo hiệu quả tiêu thụ hàng tồn. Nếu thấp, cần xem lại giá, khung giờ pickup hoặc chất lượng listing.", trend: "+3,1 điểm", tone: "green", icon: ShoppingCart },
+    { label: "Tỷ lệ bán hết", value: "84,7%", helper: "Túi đã bán / túi đã đăng", description: "Đo hiệu quả tiêu thụ hàng tồn. Nếu thấp, cần xem lại giá, khung giờ pickup hoặc chất lượng listing.", trend: "+3,1 điểm", tone: "green", icon: ReceiptText },
     { label: "Tỷ lệ phí nền tảng", value: "9,0%", helper: "Phí nền tảng / doanh số", description: "Phần trăm doanh số LastBite giữ lại làm doanh thu phí trước khi trừ chi phí khác.", trend: "+0,4 điểm", tone: "amber", icon: ReceiptText },
     { label: "Túi/cửa hàng/ngày", value: "7,4", helper: "Sản lượng trung bình mỗi cửa hàng", description: "Số túi bán trung bình trên mỗi cửa hàng hoạt động trong một ngày.", trend: "+0,8", tone: "violet", icon: Store },
     { label: "Khách mới / khách cũ", value: "42/58", helper: "Cơ cấu khách mua hàng", description: "So sánh tỷ trọng khách mua lần đầu và khách quay lại trong kỳ.", trend: "+6% khách cũ", tone: "slate", icon: Users },
@@ -359,14 +358,14 @@ const metrics: Record<View, Metric[]> = {
     { label: "Tổng doanh số", value: "428,6 triệu", helper: "Tổng tiền giao dịch", description: "Tổng giá trị đơn hàng phát sinh trong kỳ đang chọn.", trend: "+12,4%", tone: "green", icon: CircleDollarSign },
     { label: "Doanh thu ròng", value: "30,1 triệu", helper: "Sau phí, hoàn tiền, khuyến mãi", description: "Doanh thu thực nhận ước tính của nền tảng sau khi trừ hoàn tiền và phần khuyến mãi do nền tảng chịu.", trend: "+8,6%", tone: "green", icon: Wallet },
     { label: "Tỷ lệ phí nền tảng", value: "9,0%", helper: "Phí nền tảng / doanh số", description: "Phần trăm doanh số chuyển thành phí nền tảng.", trend: "+0,4 điểm", tone: "amber", icon: ReceiptText },
-    { label: "Tỷ lệ bán hết", value: "84,7%", helper: "Túi đã bán / túi đã đăng", description: "Đo lượng túi được bán so với lượng túi đối tác đăng bán.", trend: "+3,1 điểm", tone: "blue", icon: ShoppingCart },
+    { label: "Tỷ lệ bán hết", value: "84,7%", helper: "Túi đã bán / túi đã đăng", description: "Đo lượng túi được bán so với lượng túi đối tác đăng bán.", trend: "+3,1 điểm", tone: "blue", icon: ReceiptText },
   ],
   users: [
     { label: "Người dùng hoạt động", value: "42.860", helper: "Có phiên truy cập hoặc đơn hàng", trend: "+11,8%", tone: "green", icon: Users },
     { label: "Người dùng mới", value: "8.420", helper: "So với 6.980 kỳ trước", trend: "+20,6%", tone: "blue", icon: Activity },
     { label: "Khách quay lại", value: "58,4%", helper: "Tỷ lệ khách mua lại", trend: "+5,2 điểm", tone: "green", icon: RefreshCcw },
     { label: "Khách rời bỏ", value: "3.184", helper: "Không mua trong 30 ngày", trend: "+7,1%", down: true, tone: "red", icon: ShieldAlert },
-    { label: "Đơn / người dùng", value: "2,7", helper: "Trung bình theo tháng", trend: "+0,3", tone: "violet", icon: ShoppingCart },
+    { label: "Đơn / người dùng", value: "2,7", helper: "Trung bình theo tháng", trend: "+0,3", tone: "violet", icon: ReceiptText },
     { label: "Giá trị vòng đời / chi phí", value: "3,4x", helper: "Ước tính toàn kênh", trend: "+0,4x", tone: "amber", icon: TrendingUp },
   ],
   campaigns: [
@@ -727,7 +726,7 @@ function Funnel() {
       <FilterBar items={["30 ngày", "Chế độ giá", "Khung giờ nhận"]} />
       <div className="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
         <FunnelPanel title="Phễu đơn hàng" stages={orderFunnel} />
-        <SplitStat title="Tín hiệu nhu cầu" stats={[["Thời gian tới khi mua", "46 phút"], ["Mua lại cùng cửa hàng", "21,8%"], ["Bỏ giỏ hàng", "17,2%"]]} />
+        <SplitStat title="Tín hiệu nhu cầu" stats={[["Thời gian tới khi mua", "46 phút"], ["Mua lại cùng cửa hàng", "21,8%"], ["Rời trước thanh toán", "17,2%"]]} />
       </div>
       <div className="grid gap-5 xl:grid-cols-2">
         <HorizontalBars title="Hủy đơn theo bên chịu trách nhiệm" subtitle="Tách theo đối tác, khách hàng và nền tảng" data={[{ label: "Đối tác đóng cửa", value: 42 }, { label: "Khách hủy", value: 31 }, { label: "Hết túi trước giờ nhận", value: 18 }, { label: "Thanh toán lỗi", value: 9 }]} suffix="%" tone="red" />
@@ -1321,7 +1320,7 @@ function StackedMode() {
   ];
   const colors = [brand, blue, warning];
   return (
-    <Panel title="Doanh số theo chế độ định giá" subtitle="Tỷ lệ chuyển đổi = đặt thành công / thêm vào giỏ" icon={BarChart3}>
+    <Panel title="Doanh số theo chế độ định giá" subtitle="Tỷ lệ chuyển đổi = đặt thành công / bắt đầu đặt túi" icon={BarChart3}>
       <div className="space-y-4">
         {rows.map((row) => (
           <div key={row.label}>

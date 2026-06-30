@@ -16,7 +16,7 @@ export function BagDetailView() {
   const [bag, setBag] = useState<PublicBagSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
-  useEffect(() => { void (async () => { try { const response = await publicApi.bagDetail(bagId); setBag(response.result ?? null); } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); } finally { setLoading(false); } })(); }, [bagId]);
+  useEffect(() => { void (async () => { try { const response = await publicApi.bagDetail(bagId, "bag_detail"); setBag(response.result ?? null); } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); } finally { setLoading(false); } })(); }, [bagId]);
   if (loading) return <main className="flex min-h-[100dvh] items-center justify-center"><Loader2 className="animate-spin" /> Loading</main>;
   if (!bag) return <main className="p-8">{message || "Bag not found"}</main>;
   const images = [bag.storeCoverImageUrl, ...(bag.photos ?? [])].filter(Boolean) as string[];

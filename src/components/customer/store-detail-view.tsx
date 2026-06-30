@@ -19,7 +19,7 @@ export function StoreDetailView() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
-  useEffect(() => { void (async () => { try { const detail = await publicApi.storeBySlug(slug); setStore(detail.result ?? null); if (detail.result?.id) { const storeBags = await publicApi.storeBags(detail.result.id); setBags(storeBags.result ?? []); } } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); } finally { setLoading(false); } })(); }, [slug]);
+  useEffect(() => { void (async () => { try { const detail = await publicApi.storeBySlug(slug, "store_detail"); setStore(detail.result ?? null); if (detail.result?.id) { const storeBags = await publicApi.storeBags(detail.result.id); setBags(storeBags.result ?? []); } } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); } finally { setLoading(false); } })(); }, [slug]);
   if (loading) return <main className="flex min-h-[100dvh] items-center justify-center"><Loader2 className="animate-spin" /> Loading</main>;
   if (!store) return <main className="p-8">{message || "Store not found"}</main>;
   const images = [store.coverImageUrl, store.logoUrl, ...(store.galleryImageUrls ?? [])].filter(Boolean) as string[];
